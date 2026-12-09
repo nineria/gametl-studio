@@ -119,6 +119,7 @@ global.$gameMap = { mapId: () => 1, events: () => mapEvents, event: id => mapEve
 const player = { x: 1, y: 1, locate(x, y) { this.x = x; this.y = y; }, direction: () => 2, transfer: null,
     reserveTransfer(m, x, y) { this.transfer = [m, x, y]; }, _moveRouteForcing: true };
 global.$gamePlayer = player;
+player.followers = () => ({ isVisible: () => true });
 const selfSw = {};
 global.$gameSelfSwitches = { value: k => !!selfSw[k.join()], setValue: (k, v) => { selfSw[k.join()] = v; } };
 let reservedCommon = 0;
@@ -316,7 +317,7 @@ click({ common: "1" });
 out.common_event_reserved = reservedCommon === 1;
 key("F8"); keyUp("F8");
 // screens and fixes
-click({ tab: "menus" });
+click({ tab: "main" });
 click({ scene: "Scene_Save" });
 out.save_screen_opens_on_map = pushed === Scene_Save;
 key("F8"); keyUp("F8");

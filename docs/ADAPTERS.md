@@ -284,7 +284,7 @@ Ruby does, floats and `_dump` data kept raw; all 313 data files of a real VX Ace
   `Data/Scripts.rvdata2` just before `Main` (the script with `rgss_main`), so it hooks the game's classes after the
   game's own scripts; off takes it out and gives the file back byte for byte, Export as .zip leaves it out. F8 opens a
   window over the current screen (the game waits): Main, Battle, Party, Items, Weapons, Armor, Switches, Variables,
-  Maps, Events, Menus, Fixes; F6 speed ×1–×5 (Graphics.update skips drawing n−1 of n frames), Ctrl held = ×4. Battle
+  Maps, Events, Fixes (Menus are part of Main); F6 speed ×1–×5 (Graphics.update skips drawing n−1 of n frames), Ctrl held = ×4. Battle
   win/escape/lose run from `Scene_Base#update_basic` after the window closes (`BattleManager.judge_win_loss`,
   `process_abort`, `process_defeat`); an enemy that can't die is hidden. Every hook (`GameTL.hook`) skips a method the
   game doesn't have. Plain ASCII Ruby for RGSS3's Ruby 1.9 and mkxp-z's Ruby 3.

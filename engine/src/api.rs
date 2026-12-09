@@ -154,8 +154,8 @@ impl Server {
         let mut out = Vec::new();
         for mut g in games::sort_games(rows, &sort) {
             let dir = g.get("project_dir").and_then(Value::as_str).filter(|s| !s.is_empty()).unwrap_or(".");
-            let cover = Path::new(dir).join("cover.png");
-            g.insert("cover".into(), if cover.is_file() { Value::from(path_str(&cover)) } else { Value::Null });
+            let cover = crate::pictures::picturetransfer::cover_files(Path::new(dir)).pop();
+            g.insert("cover".into(), cover.map_or(Value::Null, |c| Value::from(path_str(&c))));
             let src = g.get("source_path").and_then(Value::as_str).filter(|s| !s.is_empty()).unwrap_or(".");
             g.insert("missing".into(), Value::from(!Path::new(src).exists()));
             let tags = games::tags_of(&g);

@@ -753,22 +753,51 @@ fn project_dir(lib: &Library, game: &str) -> Result<PathBuf> {
     dir.map(PathBuf::from).ok_or_else(|| "This game is no longer in the library.".to_string())
 }
 
+/// Every `cover.png` / `cover-<n>.png` in a project folder, oldest name first.
+pub fn cover_files(dir: &Path) -> Vec<PathBuf> {
+    let Ok(rd) = std::fs::read_dir(dir) else { return vec![] };
+    let mut v: Vec<PathBuf> = rd
+        .flatten()
+        .map(|d| d.path())
+        .filter(|f| {
+            f.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n == "cover.png" || (n.starts_with("cover-") && n.ends_with(".png")))
+        })
+        .collect();
+    v.sort();
+    v
+}
+
+fn remove_covers(dir: &Path) {
+    for f in cover_files(dir) {
+        let _ = std::fs::remove_file(f);
+    }
+}
+
 /// m_set_cover: a picture the user chose as the game's cover (a 480×270-at-most copy is kept in the project).
 pub fn set_cover(lib: &Library, p: &Map<String, Value>) -> Result<Value> {
-    let out = project_dir(lib, text(p, "game")?)?.join("cover.png");
+    let dir = project_dir(lib, text(p, "game")?)?;
     let im = picture::load(Path::new(text(p, "path")?))?;
+    // A new name each time: the window caches pictures by path and would keep showing the old cover.
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
+    let out = dir.join(format!("cover-{stamp}.png"));
     let small = picture::thumbnail(&picture::convert(&im, Mode::Rgb), 480, 270, Filter::Lanczos);
     std::fs::write(&out, picture::encode(&small)?).map_err(e)?;
+    for f in cover_files(&dir) {
+        if f != out {
+            let _ = std::fs::remove_file(f);
+        }
+    }
     Ok(json!(path_str(&out)))
 }
 
 /// m_reset_cover: the title screen is the cover again.
 pub fn reset_cover(lib: &Library, p: &Map<String, Value>) -> Result<Value> {
     let game = text(p, "game")?;
-    let out = project_dir(lib, game)?.join("cover.png");
-    if out.is_file() {
-        std::fs::remove_file(&out).map_err(e)?;
-    }
+    let dir = project_dir(lib, game)?;
+    let out = dir.join("cover.png");
+    remove_covers(&dir);
     let pr = Project::open(lib, game)?;
     if pr.adapter == "rpgmaker-mvmz" && crate::adapters::rpgmaker::make_cover(&pr).is_err() {
         return Ok(Value::Null);

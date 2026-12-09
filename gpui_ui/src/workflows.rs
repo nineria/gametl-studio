@@ -146,11 +146,17 @@ impl Studio {
                     }
                 }
                 let added = v["result"]["game"].as_str().map(str::to_owned);
-                // a game just added: straight on to "Translate 305 lines · about $0.40"
+                // a game just added: build its English copy at once (nothing translated), so it can be played and the
+                // in-game tools used right away; translating is the user's choice later
                 if let Some(game) = added.clone()
                     && worked
                 {
-                    self.offer_translation(game, true, w, cx);
+                    self.queue.push_front(Queued {
+                        label: "Building English game".into(),
+                        method: "run",
+                        params: json!({"game": game, "action": "build"}),
+                        build: false,
+                    });
                 }
                 if added.is_none() && self.tab == Tab::Overview {
                     self.refresh_view(w, cx);

@@ -6,7 +6,7 @@
 # makes it see Japanese Windows (GAMETL_HOOKS=speed,ja).
 [package]
 name = "gametl-speed32"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 license = "MIT"
 publish = false

@@ -100,8 +100,8 @@ impl Studio {
         let mut rows = vec![
             div()
                 .flex()
-                .flex_wrap()
-                .items_center()
+                .flex_col()
+                .items_start()
                 .gap_2()
                 .child(detail(
                     cx,
@@ -111,10 +111,16 @@ impl Studio {
                         n => format!("{n} backups"),
                     },
                 ))
-                .child(self.quiet_action_button("Back Up Saves", "backup", cx))
-                .when(!folder.is_empty(), |d| {
-                    d.child(crate::show_in_files(cx, "show-backups", folder, false))
-                })
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .gap_2()
+                        .child(self.quiet_action_button("Back Up Saves", "backup", cx))
+                        .when(!folder.is_empty(), |d| {
+                            d.child(crate::show_in_files(cx, "show-backups", folder, false))
+                        }),
+                )
                 .into_any_element(),
         ];
         for (i, b) in p["backups"].as_array().into_iter().flatten().enumerate() {
@@ -124,7 +130,8 @@ impl Studio {
             rows.push(
                 div()
                     .flex()
-                    .items_center()
+                    .flex_col()
+                    .items_start()
                     .gap_2()
                     .child(detail(
                         cx,
@@ -183,7 +190,7 @@ impl Studio {
     }
 
     /// Under the Overview once there is an English copy: the game's folder and sharing, in-game tools, save backups.
-    pub(super) fn play_cards(&self, wide: bool, cx: &mut Context<Self>) -> Option<Div> {
+    pub(super) fn play_cards(&self, _wide: bool, cx: &mut Context<Self>) -> Option<Div> {
         let p = &self.play;
         let copy = p["copy"].as_str()?.to_owned();
         let row = || div().flex().flex_wrap().items_center().gap_2();
@@ -196,10 +203,13 @@ impl Studio {
                 "English Copy"
             },
         )
-        .child(detail(cx, copy.clone()))
-        .when_some(p["program"]["shown"].as_str(), |d, exe| {
-            d.child(detail(cx, format!("Starts {exe}")))
-        })
+        .child(div().min_w_0().child(detail(
+            cx,
+            match p["program"]["shown"].as_str() {
+                Some(exe) => format!("Starts {exe} · {copy}"),
+                None => copy.clone(),
+            },
+        )))
         .child(
             row()
                 .child(crate::show_in_files(cx, "show-copy", copy, false))
@@ -208,33 +218,45 @@ impl Studio {
         );
         if let Some(zip) = p["export"]["zip"].as_str() {
             files = files.child(
-                row()
-                    .child(detail(cx, format!("Game .zip · {}", file_name(zip))))
-                    .child(crate::show_in_files(cx, "show-zip", zip.to_owned(), true)),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(div().child(detail(cx, format!("Game .zip · {}", file_name(zip)))))
+                    .child(row().child(crate::show_in_files(cx, "show-zip", zip.to_owned(), true))),
             );
         }
         if let Some(zip) = p["patch"]["zip"].as_str() {
             files = files.child(
-                row()
-                    .child(detail(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(div().min_w_0().child(detail(
                         cx,
                         format!("Patch · {} · {} files", file_name(zip), p["patch"]["files"]),
-                    ))
-                    .child(crate::show_in_files(cx, "show-patch", zip.to_owned(), true))
-                    .child(self.quiet_action_button("Install Patch…", "install", cx)),
+                    )))
+                    .child(
+                        row()
+                            .child(crate::show_in_files(cx, "show-patch", zip.to_owned(), true))
+                            .child(self.quiet_action_button("Install Patch…", "install", cx)),
+                    ),
             );
         }
-        let mut cards = vec![files];
+        // Tools on top; folder and save backups share one card below it.
+        let files = files
+            .child(
+                div()
+                    .mt_2()
+                    .text_lg()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child("Save Backups"),
+            )
+            .children(self.backup_rows(cx));
+        let mut cards = div().flex().flex_col().gap_4();
         if p["tools"].is_object() {
-            cards.push(section(cx, "In-Game Tools").children(self.tools_rows(cx)));
+            cards = cards.child(section(cx, "In-Game Tools").children(self.tools_rows(cx)));
         }
-        cards.push(section(cx, "Save Backups").children(self.backup_rows(cx)));
-        Some(
-            div()
-                .grid()
-                .grid_cols(if wide { 2 } else { 1 })
-                .gap_4()
-                .children(cards.into_iter().map(|card| card.min_w_0())),
-        )
+        Some(cards.child(files))
     }
 }

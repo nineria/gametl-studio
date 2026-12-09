@@ -68,7 +68,6 @@ impl Studio {
     /// The other steps are in the Game menu.
     pub(super) fn content(&self, width: Pixels, cx: &mut Context<Self>) -> Div {
         let wide = width >= px(700.);
-        let columns = width >= px(1000.);
         let body = div().flex().flex_col().gap_4();
         if let Some(error) = &self.error {
             return body.text_color(cx.theme().danger).child(error.clone());
@@ -107,42 +106,57 @@ impl Studio {
 
         // The hero: title, labels, progress and the next step.
         let mut actions = div().flex().flex_wrap().items_center().gap_2();
+        if let Some(job) = running {
+            let game = job.game.clone();
+            let waiting = self.queue.len();
+            actions = actions
+                .child(
+                    button_with_id(cx, "cancel-job", "Cancel Task".into()).on_click(cx.listener(
+                        move |s, _, w, cx| {
+                            // a library task runs alone: cancelling it leaves the waiting jobs in line
+                            let kept = game.is_none().then(|| std::mem::take(&mut s.queue));
+                            s.cancel_task(game.clone(), w, cx);
+                            s.queue.extend(kept.into_iter().flatten());
+                        },
+                    )),
+                )
+                .when(waiting > 0, |d| {
+                    d.child(detail(cx, format!("{waiting} more waiting")))
+                });
+        }
+        // Play Game leads as the one filled button; the next step (Translate…) is small and optional
+        if running.is_none() && !self.play.is_null() {
+            actions = actions.child(
+                self.action_button("Play Game", "play", cx)
+                    .px_6()
+                    .py_2()
+                    .text_base(),
+            );
+        }
         if running.is_none()
             && overview.supported
             && !overview.next.key.is_empty()
             && !matches!(overview.next.key.as_str(), "play" | "playpage")
         {
-            actions = actions.child(
-                div().id("next-step").child(
-                    self.action_button(&overview.next.label, &overview.next.key, cx)
-                        .px_6()
-                        .py_2()
-                        .text_base(),
-                ),
-            );
-        }
-        let play_is_next = matches!(overview.next.key.as_str(), "play" | "playpage");
-        if running.is_none() && !self.play.is_null() {
-            actions = actions.child(if play_is_next {
-                self.action_button("Play Game", "play", cx)
+            actions = actions.child(div().id("next-step").child(if self.play.is_null() {
+                self.action_button(&overview.next.label, &overview.next.key, cx)
                     .px_6()
                     .py_2()
                     .text_base()
                     .into_any_element()
             } else {
-                self.quiet_action_button("Play Game", "play", cx)
-                    .px_4()
-                    .py_2()
-                    .text_base()
+                self.quiet_action_button(&overview.next.label, &overview.next.key, cx)
+                    .px_3()
+                    .py_1()
+                    .text_sm()
                     .into_any_element()
-            });
+            }));
         }
-        actions = actions.children(
-            self.price
-                .clone()
-                .filter(|_| running.is_none() && overview.next.key == "translate")
-                .map(|p| detail(cx, p)),
-        );
+        // the price belongs with Translate, not next to Play
+        let price = self
+            .price
+            .clone()
+            .filter(|_| running.is_none() && overview.next.key == "translate");
         let tags = self
             .selected_game()
             .map(|g| g.tags.clone())
@@ -272,40 +286,71 @@ impl Studio {
                 list = list.child(
                     div()
                         .flex()
-                        .flex_wrap()
-                        .items_center()
+                        .flex_col()
                         .gap_3()
-                        .child(icon("info").size(px(16.)).text_color(cx.theme().warning))
-                        .child(div().flex_1().min_w(px(240.)).child(item.text.clone()))
-                        .when(!item.key.is_empty(), |d| {
-                            d.child(self.quiet_action_button(&item.label, &item.key, cx))
-                        })
-                        // the unsure lines in one go, instead of one by one on the Text page
-                        .when(item.key == "review", |d| {
-                            d.child(self.quiet_action_button(
-                                "Leave All Untranslated",
-                                "unsure_keep",
-                                cx,
-                            ))
-                            .child(self.quiet_action_button(
-                                "Translate All",
-                                "unsure_translate",
-                                cx,
-                            ))
-                        }),
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_3()
+                                .child(icon("info").size(px(16.)).text_color(cx.theme().warning))
+                                .child(div().flex_1().min_w_0().child(item.text.clone())),
+                        )
+                        .child(
+                            div()
+                                .flex()
+                                .flex_wrap()
+                                .gap_2()
+                                .when(!item.key.is_empty(), |d| {
+                                    d.child(self.quiet_action_button(&item.label, &item.key, cx))
+                                })
+                                // the unsure lines in one go, instead of one by one on the Text page
+                                .when(item.key == "review", |d| {
+                                    d.child(self.quiet_action_button(
+                                        "Leave All Untranslated",
+                                        "unsure_keep",
+                                        cx,
+                                    ))
+                                    .child(
+                                        self.quiet_action_button(
+                                            "Translate All",
+                                            "unsure_translate",
+                                            cx,
+                                        ),
+                                    )
+                                }),
+                        ),
                 );
             }
             main = main.child(list);
         }
-        let play = self.play_cards(wide && !columns, cx);
-        body.child(hero).child(match play {
-            Some(play) if columns => div()
+        // Play comes first, translating is the optional group below it (user report 2026-12-09)
+        let muted = cx.theme().muted_foreground;
+        let group = |name: &'static str, inner: Div| {
+            div()
                 .flex()
-                .items_start()
-                .gap_4()
-                .child(main.flex_1())
-                .child(play.flex_1().min_w_0()),
-            play => main.children(play),
-        })
+                .flex_col()
+                .gap_3()
+                .child(
+                    div()
+                        .text_sm()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(muted)
+                        .child(name),
+                )
+                .child(inner)
+        };
+        let play = self.play_cards(wide, cx);
+        body.child(hero)
+            .children(play.map(|play| group("Play", play)))
+            .child(group(
+                "Translate",
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_3()
+                    .children(price.map(|p| detail(cx, p)))
+                    .child(main),
+            ))
     }
 }

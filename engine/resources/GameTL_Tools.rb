@@ -6,7 +6,7 @@ $gametl_tools = true
 
 module GameTL
   TABS = ["Main", "Battle", "Party", "Items", "Weapons", "Armor", "Switches", "Variables", "Maps", "Events",
-          "Menus", "Fixes"]
+          "Fixes"]
   MAX_SPEED = 5
   HOLD_SPEED = 4
   Row = Struct.new(:label, :value, :change, :ok, :lock)
@@ -558,7 +558,7 @@ class Window_GameTL_Tools < Window_Base
 
   def rows_for(name)
     case name
-    when "Main" then main_rows
+    when "Main" then main_rows + menu_rows
     when "Battle" then battle_rows
     when "Party" then party_rows
     when "Items" then item_rows(:item, $data_items)
@@ -568,7 +568,6 @@ class Window_GameTL_Tools < Window_Base
     when "Variables" then variable_rows
     when "Maps" then map_rows
     when "Events" then event_rows
-    when "Menus" then menu_rows
     when "Fixes" then fix_rows
     else []
     end

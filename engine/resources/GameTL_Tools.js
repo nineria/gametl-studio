@@ -465,7 +465,7 @@
     const act = (name, label, extra) => `<button data-act="${name}"${extra || ""} style="${BTN}">${label}</button>`;
 
     const TABS = [["main", "Main"], ["battle", "Battle"], ["party", "Party"], ["items", "Items"], ["sw", "Switches"],
-                  ["var", "Variables"], ["tp", "Maps"], ["ev", "Events"], ["menus", "Menus"], ["fix", "Fixes"],
+                  ["var", "Variables"], ["tp", "Maps"], ["ev", "Events"], ["fix", "Fixes"],
                   ["music", "Music"], ["keys", "Keys"]];
     const NEEDS_GAME = { party: 1, items: 1, sw: 1, var: 1, tp: 1, ev: 1 };
     function render() {
@@ -474,7 +474,7 @@
             TABS.map(([k, n]) => `<button data-tab="${k}" style="${tab === k ? ON : BTN}">${n}</button>`).join("") + "</div>";
         if (!inGame() && NEEDS_GAME[tab]) html += `<p style='${DIM}'>Start or load a game first.</p>`;
         else html += ({ main: tabMain, battle: tabBattle, party: tabParty, items: tabItems, sw: tabSwitches, var: tabVariables,
-                        tp: tabTeleport, ev: tabEvents, menus: tabMenus, fix: tabFixes, music: tabMusic, keys: tabKeys }[tab])();
+                        tp: tabTeleport, ev: tabEvents, fix: tabFixes, music: tabMusic, keys: tabKeys }[tab])();
         panel.innerHTML = html;
         if (tab === "tp") drawMinimap();
     }
@@ -492,6 +492,7 @@
         }
         h += head(`Auto-save (on the map, between events) into ${esc(autosaveLabel())}`) + AUTOSAVE_MINUTES.map(n =>
             `<button data-autosave="${n}" style="${(T.autosave | 0) === n ? ON : BTN}">${n ? "every " + n + " min" : "Off"}</button>`).join("");
+        h += menusBlock();
         h += head("Window") + [1, 1.5, 2].map(s => act("size", "×" + s, ` data-scale="${s}"`)).join("") +
             act("fullscreen", "Full screen") + act("devtools", "Developer console");
         return h;
@@ -646,10 +647,10 @@
         }).join("");
         return h;
     }
-    function tabMenus() {
+    function menusBlock() {
         let h = head("Open a screen") + SCENES.map(([k, n]) => `<button data-scene="${k}" style="${BTN}">${n}</button>`).join("");
         if (inGame() && typeof $gameSystem !== "undefined" && $gameSystem) {
-            const on = (f, label) => `<button data-allow="${f}" style="${$gameSystem["is" + f + "Enabled"]() ? ON : BTN}">${label}</button>`;
+            const on = (f, label) => typeof $gameSystem["is" + f + "Enabled"] !== "function" ? "" : `<button data-allow="${f}" style="${$gameSystem["is" + f + "Enabled"]() ? ON : BTN}">${label}</button>`;
             h += head("Allowed by the game (click to change)") + on("Save", "Saving") + on("Menu", "Menu") + on("Formation", "Party order") +
                 `<button data-act="followers" style="${$gamePlayer.followers().isVisible() ? ON : BTN}">Followers shown</button>`;
         }

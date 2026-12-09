@@ -68,8 +68,7 @@ fn step(
 /// m_overview's answer. A cover picture still missing is made from the game's title screen first.
 pub fn overview(lib: &Library, p: &Project, busy: bool) -> Result<Value> {
     let adapter = adapters::get(&p.adapter)?;
-    let cover = p.dir.join("cover.png");
-    if !cover.is_file() && p.adapter == "rpgmaker-mvmz" {
+    if crate::pictures::picturetransfer::cover_files(&p.dir).is_empty() && p.adapter == "rpgmaker-mvmz" {
         let _ = crate::adapters::rpgmaker::make_cover(p); // a title screen that can't be read: no cover
     }
     let game = p.game()?;
@@ -374,7 +373,7 @@ pub fn overview(lib: &Library, p: &Project, busy: bool) -> Result<Value> {
         "ready": ready, "errors": errors, "jobs": jobs,
         "pictures": {"total": pics, "to_check": unreviewed, "likely": imgs, "supported": adapter.images},
         "folders": {"original": path_str(&game), "copy": if copy_ok { copy } else { None }, "project": path_str(&p.dir)},
-        "cover": if cover.is_file() { Some(path_str(&cover)) } else { None },
+        "cover": crate::pictures::picturetransfer::cover_files(&p.dir).pop().map(|c| path_str(&c)),
         "busy": busy,
     }))
 }

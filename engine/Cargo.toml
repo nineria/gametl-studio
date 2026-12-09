@@ -1,7 +1,7 @@
 # The GameTL engine in Rust (docs/RUST_MIGRATION.md). The window starts `gametl-engine api`.
 [package]
 name = "gametl-engine"
-version = "0.2.0"          # = gametl/__init__.py __version__ (hello answers it)
+version = "0.2.1"          # = gametl/__init__.py __version__ (hello answers it)
 edition = "2024"
 license = "MIT"
 publish = false

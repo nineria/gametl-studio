@@ -179,7 +179,6 @@ const TOOL_FEATURES: &[(&str, &str)] = &[
     ("Variables", "Change any variable; lock it"),
     ("Map", "Minimap, doors and transfers, click to teleport"),
     ("Events", "Self switches, the running event, run common events"),
-    ("Menus", "Save, load or open any menu anywhere; unlock choices"),
     ("Fixes", "Get a stuck game moving again"),
     ("Music", "Play any music or sound"),
     ("Window", "Window size, full screen, auto-save"),
@@ -214,7 +213,6 @@ const VXACE_TOOL_FEATURES: &[(&str, &str)] = &[
     ("Variables", "Change any variable; lock it"),
     ("Maps", "Teleport to any map"),
     ("Events", "Self switches, run common events"),
-    ("Menus", "Save, load, menu, a shop with everything, the debug screen"),
     ("Fixes", "Get a stuck game moving again; skip missing files or script errors"),
 ];
 
@@ -258,7 +256,6 @@ fn play(lib: &Library, pr: &Project) -> Result<Value> {
     let gt = rust_type(&pr.adapter).ok_or_else(|| format!("unknown game type {}", pr.adapter))?;
     let det = pr.meta("detect")?.unwrap_or(Value::Null);
     let patch = pr.meta("last_patch")?.unwrap_or(Value::Null);
-    let cover = pr.dir.join("cover.png");
     let copy = j.pointer("/folders/copy").cloned().unwrap_or(Value::Null);
     let title = pr.title()?;
     let shown_patch = match patch.get("zip").and_then(Value::as_str).filter(|z| !z.is_empty()) {
@@ -267,7 +264,7 @@ fn play(lib: &Library, pr: &Project) -> Result<Value> {
     };
     let mut out = json!({
         "title": title, "copy": copy, "in_place": pr.in_place()?, "ready": j.get("ready"), "playing": crate::pictures::picturepage::lock(&PLAYING).get(&pr.id),
-        "cover": cover.is_file().then(|| path_str(&cover)), "program": null, "memory": null,
+        "cover": crate::pictures::picturetransfer::cover_files(&pr.dir).pop().map(|c| path_str(&c)), "program": null, "memory": null,
         "japanese": null,
         "tools": null, "backups": [], "backup_count": 0, "backups_dir": null,
         "playtest": pr.meta("playtest")?.filter(truthy).unwrap_or(json!({})),

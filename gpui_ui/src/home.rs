@@ -199,7 +199,12 @@ impl Studio {
             .absolute()
             .inset_0()
             .invisible()
-            .group_drag_over::<ExternalPaths>("window", |s| s.visible())
+            // Its own hover, not the root group's: a widget that blocks the mouse in front of the root made the
+            // group count as not hovered, so the hint never showed. This box covers the whole window.
+            // gpui gives an element a hit area only if it has a listener, so this empty one is what makes
+            // `drag_over` ever match.
+            .on_mouse_move(|_, _, _| {})
+            .drag_over::<ExternalPaths>(|s, _, _, _| s.visible())
             .p_6()
             .flex()
             .items_center()

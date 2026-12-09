@@ -94,7 +94,7 @@ pub fn add(hub: &Arc<Hub>, p: &Map<String, Value>) -> Result<Value> {
         if !has_units {
             crate::translation::translating::scan_step(ctx, &lib, &id)?;
         }
-        if adapter == "rpgmaker-mvmz" && !dir.join("cover.png").is_file() {
+        if adapter == "rpgmaker-mvmz" && crate::pictures::picturetransfer::cover_files(&dir).is_empty() {
             let _ = crate::adapters::rpgmaker::make_cover(&Project::open(&lib, &id)?); // no title screen: no cover
         }
         Ok(json!({"game": id}))

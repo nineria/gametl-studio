@@ -2,70 +2,30 @@
 use super::*;
 
 impl Studio {
-    /// Bottom right, over the page: each running task with its Cancel, or the last message with a close button.
+    /// Bottom right, over the page: the last message with a close button. Running tasks show in the Overview and
+    /// the Activity bar, not here.
     pub(super) fn alert(&self, cx: &mut Context<Self>) -> Option<Div> {
-        let busy = !self.jobs_running.is_empty();
-        if self.status.is_empty() && !busy {
+        if self.status.is_empty() {
             return None;
         }
-        let jobs = self.jobs_running.iter().enumerate().map(|(i, job)| {
-            let game = job.game.clone();
-            div()
-                .flex()
-                .items_center()
-                .gap_3()
-                .child(
-                    div()
-                        .size(px(8.))
-                        .flex_none()
-                        .rounded_full()
-                        .bg(cx.theme().success),
-                )
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .child(
-                            div()
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .child(self.job_name(job)),
-                        )
-                        .child(job.progress.clone()),
-                )
-                .child(
-                    button_with_id(cx, ("cancel-job", i), "Cancel Task".into()).on_click(
-                        cx.listener(move |s, _, w, cx| {
-                            // a library task runs alone: cancelling it leaves the waiting jobs in line
-                            let kept = game.is_none().then(|| std::mem::take(&mut s.queue));
-                            s.cancel_task(game.clone(), w, cx);
-                            s.queue.extend(kept.into_iter().flatten());
-                        }),
-                    ),
-                )
-        });
-        let jobs: Vec<_> = jobs.collect();
         let message = (!self.status.is_empty()).then(|| {
             div()
                 .flex()
                 .items_center()
                 .gap_3()
                 .child(div().flex_1().min_w_0().child(self.status.clone()))
-                .when(!busy, |d| {
-                    d.when(self.undo_game.is_some(), |d| {
-                        d.child(
-                            button(cx, "Undo")
-                                .on_click(cx.listener(|s, _, w, cx| s.undo_bulk(w, cx))),
-                        )
-                    })
-                    .child(icon_button(cx, "Close Message", "x").on_click(cx.listener(
-                        |s, _, _, cx| {
-                            s.status.clear();
-                            cx.notify()
-                        },
-                    )))
+                .when(self.undo_game.is_some(), |d| {
+                    d.child(
+                        button(cx, "Undo").on_click(cx.listener(|s, _, w, cx| s.undo_bulk(w, cx))),
+                    )
                 })
+                .child(icon_button(cx, "Close Message", "x").on_click(cx.listener(
+                    |s, _, _, cx| {
+                        s.status.clear();
+                        cx.notify()
+                    },
+                )))
         });
-        let waiting = self.queue.len();
         Some(
             div().absolute().right_6().bottom_6().max_w(px(460.)).child(
                 div()
@@ -77,20 +37,12 @@ impl Studio {
                     .rounded_xl()
                     .bg(cx.theme().popover)
                     .border_1()
-                    .border_color(if busy {
-                        cx.theme().success
-                    } else {
-                        cx.theme().border
-                    })
+                    .border_color(cx.theme().border)
                     .flex()
                     .flex_col()
                     .gap_2()
                     .text_sm()
-                    .children(jobs)
-                    .children(message)
-                    .when(waiting > 0, |d| {
-                        d.child(detail(cx, format!("{waiting} more waiting")))
-                    }),
+                    .children(message),
             ),
         )
     }
