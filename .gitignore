@@ -1,0 +1,14 @@
+build/
+dist/
+.env
+*.log
+
+# graphify's local knowledge graph — regenerable, not committed (run `graphify update .`).
+/graphify-out/
+.DS_Store
+
+# every Rust build (engine, window, speed helper): .cargo/config.toml points them at target/
+/target/
+
+# a measuring build of the engine
+*.profraw

@@ -1,0 +1,58 @@
+# The GameTL engine in Rust (docs/RUST_MIGRATION.md). The window starts `gametl-engine api`.
+[package]
+name = "gametl-engine"
+version = "0.2.0"          # = gametl/__init__.py __version__ (hello answers it)
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+base64 = "0.23.1"
+chrono = "0.4.45"
+ctrlc = "3.5.2"
+encoding_rs = "0.8.44"
+fancy-regex = "0.20.0"
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib"] }
+fs4 = "1.1.0"
+freetype-sys-nopng = { version = "0.24.0", features = ["bundled"] }
+image-webp = "0.2.4"
+indexmap = "2.14.2"
+jpeg-decoder = "0.3.2"
+jpeg-encoder = "0.7.1"
+lz4-sys = "1.11.1"
+lzma-rs = "0.3.0"
+png = "0.18.1"
+oozextract = "0.5.7"
+ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "tls-rustls"] }
+regex = "1.13.1"
+rpassword = "7.5.4"
+roxmltree = "0.21.2"
+same-file = "1.0.6"
+rusqlite = { version = "0.41.1", features = ["bundled"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+sha1 = "0.11.0"
+sha2 = "0.11.1"
+texture2ddecoder = "0.1.2"
+unicode-normalization = "0.1.26"
+ureq = { version = "3.5.0", default-features = false, features = ["rustls"] }
+wuff = "0.2.9"
+zip = { version = "9.3.0", default-features = false, features = ["deflate-flate2-zlib"] }
+gif = "0.14.2"
+tiff = "0.11.3"
+ruzstd = "0.9"
+md-5 = "0.11.0"
+
+# The live launcher and everyday work: quick to rebuild after a change, a little slower to run.
+[profile.release]
+incremental = true
+
+# Packaged apps (packaging/build_*): slow to build, fastest to run. Lands in target/dist/.
+[profile.dist]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
+incremental = false
+
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Security_Credentials", "Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }

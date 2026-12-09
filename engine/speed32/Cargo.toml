@@ -1,0 +1,49 @@
+# Game speed ×1–×5 for 32-bit Windows games that have no speed setting of their own (WOLF RPG Editor), and Japanese
+# mode (code page 932) for 32-bit games on a PC set to another language. Built for
+# i686-pc-windows-msvc: `cargo build --release --target i686-pc-windows-msvc --manifest-path engine/speed32/Cargo.toml`
+# (lands in target/i686-pc-windows-msvc/release, like the rest of the repository's builds).
+# gametl-speed32.exe starts the game and loads gametl_speedhook.dll into it; the DLL runs the game's clock faster and/or
+# makes it see Japanese Windows (GAMETL_HOOKS=speed,ja).
+[package]
+name = "gametl-speed32"
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+name = "gametl_speedhook"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "gametl-speed32"
+path = "src/main.rs"
+
+# test helper: prints what a game would see (tests/locale.rs)
+[[bin]]
+name = "gametl-localeprobe"
+path = "src/probe.rs"
+
+[dependencies]
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Media",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Performance",
+    "Win32_System_ProcessStatus",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+panic = "abort"
+opt-level = "s"

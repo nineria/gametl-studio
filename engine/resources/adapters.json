@@ -1,0 +1,439 @@
+[
+ {
+  "id": "catalog",
+  "name": "Translation catalog (MTool JSON / CSV / PO / XLIFF)",
+  "tier": 2,
+  "supported_versions": "MTool ManualTransFile.json, GameTL JSON, CSV/TSV, XLIFF 1.2, gettext PO",
+  "capabilities": [
+   {
+    "name": "Import MTool {source: translation} dictionaries",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "CSV/TSV, XLIFF 1.2, gettext PO, GameTL JSON",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Write the translated catalog back in its original format",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Engine-specific control codes",
+    "status": "partial",
+    "note": "generic grammar: RPG Maker codes, printf, {braces}, <tags>"
+   }
+  ]
+ },
+ {
+  "id": "tyrano",
+  "name": "TyranoScript / TyranoBuilder",
+  "tier": 2,
+  "supported_versions": "TyranoScript V4-V6 / TyranoBuilder: loose game folder or Electron resources/app.asar",
+  "capabilities": [
+   {
+    "name": "Detect TyranoScript / TyranoBuilder games (folder or Electron app.asar)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Message lines, speaker names, choices (glink), ptext/mtext, dialogs, character names",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Electron app.asar read and rebuilt for the English copy",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Text in JavaScript ([iscript], plugins) and HTML blocks",
+    "status": "planned",
+    "note": ""
+   },
+   {
+    "name": "Packed package.nw / program-embedded builds",
+    "status": "planned",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "id": "kirikiri",
+  "name": "KiriKiri (KAG)",
+  "tier": 2,
+  "supported_versions": "KiriKiri 2 / Z with KAG scenarios: unencrypted data.xp3 + patch archives, or a data folder",
+  "capabilities": [
+   {
+    "name": "Detect KiriKiri 2 / Z games (data.xp3 + patch archives, or a data folder)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "KAG scenario text lines, speaker names and text attributes of tags, save titles",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "English written as a separate patchN.xp3 (game archives untouched)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Text in TJS scripts (.tjs, [iscript]) such as menus and dialogs",
+    "status": "planned",
+    "note": ""
+   },
+   {
+    "name": "Encrypted XP3 archives or scrambled text files",
+    "status": "unsupported",
+    "note": ""
+   },
+   {
+    "name": "Pictures inside XP3 archives",
+    "status": "planned",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "id": "rpgmaker-mvmz",
+  "name": "RPG Maker MV/MZ",
+  "tier": 1,
+  "supported_versions": "MV 1.x, MZ 1.x (deployed JSON data; www/ or flat layout)",
+  "capabilities": [
+   {
+    "name": "Database, System terms, map names",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Dialogue (401) with measured re-wrap, speaker names (MZ 101), name lines",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Choices (102) with 402 branch-label alignment",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Scrolling text (105/405)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Plugin parameters incl. nested JSON, @type/@option aware",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Enabled plugin source string literals (call-context classification)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Event scripts 355/655, 122 formulas, 111 conditions, move-route scripts",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "MZ plugin command arguments (357)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "MV plugin commands (356)",
+    "status": "partial",
+    "note": "listed for review; command keywords are never auto-translated"
+   },
+   {
+    "name": "Event comments (108/408)",
+    "status": "partial",
+    "note": "listed as uncertain; enable only when a plugin displays them"
+   },
+   {
+    "name": "Custom data JSON files",
+    "status": "implemented",
+    "note": "key-name classification; uncertain values need review"
+   },
+   {
+    "name": "Documents (.txt/.md/.html), launcher & browser title",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Encrypted MV/MZ images: decrypt, edit text regions, re-encrypt",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Image text detection (OCR)",
+    "status": "planned",
+    "note": "candidates are chosen by reachability/role; no OCR bundled"
+   },
+   {
+    "name": "Overflow audit (message/choice/help windows, custom panels by width ratio)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Font size override & runtime wrap plugin",
+    "status": "implemented",
+    "note": "opt-in engine options"
+   },
+   {
+    "name": "Packed/archived NW.js builds (data not visible)",
+    "status": "unsupported",
+    "note": ""
+   },
+   {
+    "name": "RPG Maker XP/VX/VX Ace (.rxdata/.rvdata2)",
+    "status": "unsupported",
+    "note": "use an external extractor + Tier 2 interchange"
+   }
+  ]
+ },
+ {
+  "id": "rgss",
+  "name": "RPG Maker XP / VX / VX Ace",
+  "tier": 2,
+  "supported_versions": "RGSS1 (XP), RGSS2 (VX), RGSS3 (VX Ace); loose Data folder or Game.rgss*a archive",
+  "capabilities": [
+   {
+    "name": "Detect XP / VX / VX Ace games (loose Data or Game.rgss*a)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Read encrypted archives (RGSSAD v1/v3)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Ruby Marshal data, byte-exact round trip",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Messages (wrapped, extra lines/messages when needed), choices, scrolling text",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Database names, descriptions, battle messages; system terms; map display names",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Text in Ruby scripts (Scripts.rvdata2) and script calls",
+    "status": "planned",
+    "note": ""
+   },
+   {
+    "name": "English copy without the archive (plain files)",
+    "status": "implemented",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "id": "unity",
+  "name": "Unity",
+  "tier": 2,
+  "supported_versions": "deployed builds (Mono/IL2CPP): text in scenes, script data and AssetBundles/Addressables; source projects: Localization String Tables (read-only)",
+  "capabilities": [
+   {
+    "name": "Detect Unity games (version, Mono/IL2CPP) and source projects",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Text in scenes, script data and AssetBundles (Addressables included)",
+    "status": "implemented",
+    "note": "written into edited copies of the game's files"
+   },
+   {
+    "name": "Story scripts kept as command lists (lines, choices, ending titles)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Story scripts kept as text files (some older games)",
+    "status": "implemented",
+    "note": "English lines padded so the game breaks them between words"
+   },
+   {
+    "name": "TextMeshPro / UI labels",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Other script fields with Japanese",
+    "status": "partial",
+    "note": "listed under Needs a decision"
+   },
+   {
+    "name": "Text compiled into the game's code (C# / IL2CPP)",
+    "status": "unsupported",
+    "note": ""
+   },
+   {
+    "name": "Text in pictures (textures, pictures kept as PNG/JPEG data)",
+    "status": "implemented",
+    "note": "edited pictures are written into the copies of their asset files"
+   },
+   {
+    "name": "Externalized text files in StreamingAssets",
+    "status": "partial",
+    "note": "listed, not patched"
+   },
+   {
+    "name": "Source project: Localization String Tables (export XLIFF/CSV)",
+    "status": "implemented",
+    "note": "read-only"
+   }
+  ]
+ },
+ {
+  "id": "unreal",
+  "name": "Unreal Engine",
+  "tier": 2,
+  "supported_versions": "packaged UE4.26+ / UE5 games (.pak v10–11, IoStore), unencrypted",
+  "capabilities": [
+   {
+    "name": "Detect packaged UE4/UE5 games (.pak, IoStore .utoc/.ucas; Oodle/zlib)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Read every localizable text (FText) from the cooked game files",
+    "status": "implemented",
+    "note": "finds text newer than the game's own .locres"
+   },
+   {
+    "name": "String tables",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Write English .locres in a separate GameTL_English_P.pak (game files untouched)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Plain strings not marked localizable (FString/FName)",
+    "status": "unsupported",
+    "note": "would need editing the cooked assets"
+   },
+   {
+    "name": "Text in textures/pictures",
+    "status": "unsupported",
+    "note": ""
+   },
+   {
+    "name": "Encrypted archives",
+    "status": "unsupported",
+    "note": "no keys are asked for or guessed"
+   }
+  ]
+ },
+ {
+  "id": "wolf",
+  "name": "WOLF RPG Editor",
+  "tier": 2,
+  "supported_versions": "WOLF 2.x / 3.x / 3.5 (packed or protected games: through an unpacked copy made with UberWolf)",
+  "capabilities": [
+   {
+    "name": "Detect WOLF games (unpacked Data folder or packed .wolf)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Messages, choices and text pictures in maps and common events",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Database text (names, descriptions, lines)",
+    "status": "implemented",
+    "note": "file-name fields are skipped"
+   },
+   {
+    "name": "Set-string values (menu lines, counters)",
+    "status": "implemented",
+    "note": "strings used as keys are left alone"
+   },
+   {
+    "name": "Strings passed to common events / set database",
+    "status": "partial",
+    "note": "listed under Needs a decision"
+   },
+   {
+    "name": "English wrapped to the message box width",
+    "status": "implemented",
+    "note": "the box width is taken from the game's own lines"
+   },
+   {
+    "name": "Shift-JIS (2.x), UTF-8 (3.x) and WOLF 3.5 compressed data",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Packed Data.wolf archives and WOLF Pro protection",
+    "status": "partial",
+    "note": "translated through an unpacked copy made with UberWolf (downloaded once, checked)"
+   },
+   {
+    "name": "Game title in Game.dat",
+    "status": "planned",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "id": "yuris",
+  "name": "YU-RIS (ERIS)",
+  "tier": 2,
+  "supported_versions": "YU-RIS 0.4xx (pac/ysbin.ypf, archive versions up to 478) with the ERIS novel system",
+  "capabilities": [
+   {
+    "name": "Detect YU-RIS games (pac/ysbin.ypf)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Story text with speakers, choices, speaker names, dialogs and menus",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "English wrapped at word boundaries to the message box",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "Pictures inside .ypf archives (menus, buttons, name plates)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "English as one update archive (the game's archives untouched)",
+    "status": "implemented",
+    "note": ""
+   },
+   {
+    "name": "The window title (yscfg.ybn)",
+    "status": "planned",
+    "note": ""
+   },
+   {
+    "name": "Archives of YU-RIS 0.479 and later",
+    "status": "unsupported",
+    "note": ""
+   }
+  ]
+ }
+]

@@ -1,0 +1,147 @@
+{
+ "id": "ヒーロー試験-25373ecaba",
+ "title": "ヒーロー試験",
+ "engine": "RPG Maker MZ 1.8.0",
+ "supported": true,
+ "languages": {
+  "source": "Japanese",
+  "target": "English"
+ },
+ "progress": {
+  "units": 120,
+  "selected": 105,
+  "translated": 0,
+  "manual": 0,
+  "untranslated": 105,
+  "needs_review": 4,
+  "internal": 11,
+  "percent": 0.0,
+  "by_scope": {
+   "choices": {
+    "selected": 2,
+    "translated": 0,
+    "needs_review": 0
+   },
+   "database": {
+    "selected": 20,
+    "translated": 0,
+    "needs_review": 0
+   },
+   "dialogue": {
+    "selected": 18,
+    "translated": 0,
+    "needs_review": 0
+   },
+   "documents": {
+    "selected": 2,
+    "translated": 0,
+    "needs_review": 0
+   },
+   "metadata": {
+    "selected": 2,
+    "translated": 0,
+    "needs_review": 1
+   },
+   "plugins": {
+    "selected": 13,
+    "translated": 0,
+    "needs_review": 1
+   },
+   "scripts": {
+    "selected": 4,
+    "translated": 0,
+    "needs_review": 2
+   },
+   "system": {
+    "selected": 41,
+    "translated": 0,
+    "needs_review": 0
+   },
+   "ui": {
+    "selected": 3,
+    "translated": 0,
+    "needs_review": 0
+   }
+  }
+ },
+ "steps": [
+  {
+   "key": "scan",
+   "title": "Scan",
+   "done": true,
+   "summary": "120 text lines found",
+   "state": "done",
+   "action": {
+    "label": "Scan Again",
+    "key": "scan"
+   }
+  },
+  {
+   "key": "translate",
+   "title": "Translate",
+   "done": false,
+   "percent": 0.0,
+   "summary": "0 of 105 lines in English",
+   "state": "active",
+   "action": {
+    "label": "Translate",
+    "key": "translate"
+   }
+  },
+  {
+   "key": "check",
+   "title": "Check",
+   "done": false,
+   "summary": "Runs after translation",
+   "state": "todo",
+   "action": {
+    "label": "Check Now",
+    "key": "check"
+   }
+  },
+  {
+   "key": "play",
+   "title": "Play",
+   "done": false,
+   "summary": "Builds an English copy next to your game",
+   "state": "todo",
+   "action": {
+    "label": "Make English Copy",
+    "key": "build"
+   }
+  }
+ ],
+ "next": {
+  "label": "Translate to English",
+  "key": "translate",
+  "tip": "105 lines still need translating."
+ },
+ "attention": [
+  {
+   "tone": "warn",
+   "text": "4 technical text(s) need a decision (translate or keep)",
+   "label": "Review",
+   "key": "review"
+  },
+  {
+   "tone": "warn",
+   "text": "4 picture(s) may contain text to translate",
+   "label": "Check Pictures",
+   "key": "images"
+  }
+ ],
+ "ready": false,
+ "errors": null,
+ "jobs": 0,
+ "pictures": {
+  "total": 4,
+  "to_check": 4
+ },
+ "folders": {
+  "original": "/private/Games/games/hero",
+  "copy": null,
+  "project": "/Games/home/projects/ヒーロー試験-25373ecaba"
+ },
+ "cover": null,
+ "busy": false
+}

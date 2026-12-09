@@ -1,0 +1,4 @@
+# The engine and the window are separate crates (their font libraries can't share one Cargo.lock), but they build into
+# one folder, target/, so libraries both use are compiled once. Release builds: target/release; packaged: target/dist.
+[build]
+target-dir = "target"

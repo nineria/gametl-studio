@@ -1,0 +1,10 @@
+engine/resources/GameTL_Presentation.js text eol=lf
+engine/resources/GameTL_Tools.js text eol=lf
+engine/resources/GameTL_Tools.tjs text eol=lf
+engine/resources/GameTL_Tools.rb text eol=lf
+engine/resources/adapters.json text eol=lf
+engine/resources/*.tpk binary
+# made-up games and the requests replayed against them (engine/tests/replay.rs): never touch their bytes
+engine/tests/recordings/** -text
+engine/ocr_models/*.onnx binary
+engine/ocr_models/*.txt -text

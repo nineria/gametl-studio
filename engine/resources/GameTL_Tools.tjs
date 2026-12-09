@@ -1,0 +1,247 @@
+
+class GameTLTools extends Layer
+{
+	var tab = 0;             // 0 Main, 1 Flags, 2 System flags, 3 Jump
+	var scroll = 0;
+	var hits = [];           // clickable areas: %[x, y, w, h, id, arg]
+	var skipUnread = false;
+	var instant = false;
+	var status = "";
+	var bx = 0, by = 0, bw = 0, bh = 0;
+	var origRead, origSpeed, origWheel;
+
+	function GameTLTools()
+	{
+		super.Layer(kag, kag.fore.base);
+		try { type = ltAlpha; face = dfAlpha; } catch(e) {}
+		hitType = htMask;
+		hitThreshold = 0;
+		visible = false;
+		origRead = kag.getCurrentRead;
+		origSpeed = kag.setUserSpeed;
+		origWheel = kag.onMouseWheel;
+		kag.getCurrentRead = hookRead;
+		kag.setUserSpeed = hookSpeed;
+		kag.onMouseWheel = hookWheel;
+		kag.keyDownHook.add(hookKey);
+	}
+
+	// ---- hooks into KAG
+	function hookRead() { return skipUnread || origRead(); }
+
+	function hookSpeed()
+	{
+		origSpeed();
+		if(instant) { kag.chSpeed = 0; if(!kag.skipMode) kag.actualChSpeed = 0; }
+	}
+
+	function hookWheel(shift, delta, x, y)
+	{
+		if(!visible) return origWheel(shift, delta, x, y);
+		scroll += delta > 0 ? -3 : 3;
+		draw();
+	}
+
+	function hookKey(key, shift)
+	{
+		if(key == VK_F8) { if(visible) hide(); else open(); return true; }
+		if(!visible) return false;
+		if(key == VK_ESCAPE) hide();
+		else if(key == VK_UP) { scroll--; draw(); }
+		else if(key == VK_DOWN) { scroll++; draw(); }
+		else if(key == VK_PRIOR) { scroll -= 10; draw(); }
+		else if(key == VK_NEXT) { scroll += 10; draw(); }
+		return true;            // the game doesn't see keys while the panel is open
+	}
+
+	// ---- panel
+	function open()
+	{
+		parent = kag.fore.base;
+		absolute = 2000000000;           // above everything a game shows (history: 2000000)
+		setImageSize(kag.scWidth, kag.scHeight);
+		setSizeToImageSize();
+		setPos(0, 0);
+		visible = true;
+		draw();
+	}
+
+	function hide() { visible = false; }
+
+	function show(v)
+	{
+		var t = typeof v;
+		if(t == "Object") return v instanceof "Array" ? "(list of " + v.count + ")" : "(object)";
+		if(t == "void") return "void";
+		if(t == "String") return "\"" + v + "\"";
+		return "" + v;
+	}
+
+	function keys(dict, hideTrail)
+	{
+		var pairs = [], out = [];
+		pairs.assign(dict);
+		for(var i = 0; i < pairs.count; i += 2)
+			if(!hideTrail || ("" + pairs[i]).indexOf("trail_") != 0) out.add(pairs[i]);
+		out.sort();
+		return out;
+	}
+
+	function items()
+	{
+		var list = [];
+		if(tab == 0)
+		{
+			list.add(%[text: "Skip unread text too (Ctrl and Skip go through new text)", value: skipUnread ? "ON" : "OFF", id: "skipUnread"]);
+			list.add(%[text: "Instant text", value: instant ? "ON" : "OFF", id: "instant"]);
+			list.add(%[text: "Auto mode", value: kag.autoMode ? "ON" : "OFF", id: "auto"]);
+			list.add(%[text: "Fast-forward to the next choice or stop", value: ">", id: "ff"]);
+			list.add(%[text: "Stop skipping and auto mode", value: ">", id: "stop"]);
+			list.add(%[text: "Quick save (slot @QUICK@)", value: ">", id: "qsave"]);
+			list.add(%[text: "Quick load (slot @QUICK@)", value: ">", id: "qload"]);
+		}
+		else if(tab == 1 || tab == 2)
+		{
+			var dict = tab == 1 ? kag.flags : kag.sflags;
+			var ks = keys(dict, tab == 2);
+			for(var i = 0; i < ks.count; i++)
+				list.add(%[text: ks[i], value: show(dict[ks[i]]), id: "flag", arg: ks[i]]);
+			if(!ks.count) list.add(%[text: "(no flags yet)", value: "", id: ""]);
+		}
+		else
+		{
+			for(var i = 0; i < gtlJumps.count; i++)
+			{
+				var j = gtlJumps[i];
+				list.add(%[text: j[0] + "  " + j[1] + (j[2] != "" ? "  " + j[2] : ""), value: "Jump", id: "jump", arg: i]);
+			}
+		}
+		return list;
+	}
+
+	function draw()
+	{
+		var w = kag.scWidth, h = kag.scHeight;
+		fillRect(0, 0, w, h, 0x80000000);
+		bw = w - 40 < 900 ? w - 40 : 900;
+		bh = h - 40 < 640 ? h - 40 : 640;
+		bx = (w - bw) \ 2;
+		by = (h - bh) \ 2;
+		fillRect(bx, by, bw, bh, 0xFF202428);
+		hits.clear();
+		font.height = 18;
+		font.bold = true;
+		drawText(bx + 16, by + 12, "GameTL Tools", 0xFFFFFF);
+		font.bold = false;
+		var tip = "F8 or Esc closes";
+		drawText(bx + bw - 16 - font.getTextWidth(tip), by + 12, tip, 0x9AA0A6);
+		var names = ["Main", "Flags (f)", "System flags (sf)", "Jump"];
+		var x = bx + 16;
+		for(var i = 0; i < names.count; i++)
+		{
+			var tw = font.getTextWidth(names[i]) + 24;
+			fillRect(x, by + 44, tw, 30, i == tab ? 0xFF3A7AFE : 0xFF3A3F45);
+			drawText(x + 12, by + 49, names[i], 0xFFFFFF);
+			hits.add(%[x: x, y: by + 44, w: tw, h: 30, id: "tab", arg: i]);
+			x += tw + 6;
+		}
+		var list = items();
+		var top = by + 86, rowh = 28;
+		var fit = (by + bh - 40 - top) \ rowh;
+		if(scroll > list.count - fit) scroll = list.count - fit;
+		if(scroll < 0) scroll = 0;
+		for(var i = 0; i < fit && scroll + i < list.count; i++)
+		{
+			var it = list[scroll + i], y = top + i * rowh;
+			fillRect(bx + 12, y, bw - 24, rowh - 2, i % 2 ? 0xFF2A2E33 : 0xFF31363C);
+			drawText(bx + 22, y + 4, it.text, 0xFFFFFF);
+			var vw = font.getTextWidth(it.value);
+			drawText(bx + bw - 24 - vw, y + 4, it.value, it.value == "ON" ? 0x7CD992 : 0xC8CDD2);
+			if(it.id != "") hits.add(%[x: bx + 12, y: y, w: bw - 24, h: rowh - 2, id: it.id, arg: it.arg]);
+		}
+		if(list.count > fit)
+			drawText(bx + 16, by + bh - 30, "" + (scroll + 1) + "-" + (scroll + fit < list.count ? scroll + fit : list.count)
+				+ " of " + list.count + "  (mouse wheel or arrow keys to scroll)", 0x9AA0A6);
+		if(status != "")
+			drawText(bx + bw - 16 - font.getTextWidth(status), by + bh - 30, status, 0xFFD27F);
+	}
+
+	function onMouseDown(x, y, button, shift)
+	{
+		if(button == mbRight || x < bx || y < by || x >= bx + bw || y >= by + bh) { hide(); return; }
+		for(var i = 0; i < hits.count; i++)
+		{
+			var a = hits[i];
+			if(x >= a.x && y >= a.y && x < a.x + a.w && y < a.y + a.h) { act(a.id, a.arg); return; }
+		}
+	}
+
+	// ---- actions
+	function kagCall(name) { if(typeof kag[name] != "undefined") kag[name](); }
+
+	function parse(s)
+	{
+		if(/^-?[0-9]+(\.[0-9]+)?$/.test(s)) return +s;
+		return s;
+	}
+
+	function act(id, arg)
+	{
+		status = "";
+		try
+		{
+			if(id == "tab") { tab = arg; scroll = 0; }
+			else if(id == "skipUnread") skipUnread = !skipUnread;
+			else if(id == "instant") { instant = !instant; hookSpeed(); }
+			else if(id == "auto") { if(kag.autoMode) kag.cancelAutoMode(); else { hide(); kag.enterAutoMode(); return; } }
+			else if(id == "ff") { hide(); kag.skipToStop2(); return; }
+			else if(id == "stop") { kag.cancelSkip(); kag.cancelAutoMode(); status = "Stopped"; }
+			else if(id == "qsave") { kag.saveBookMark(@QUICK@); status = "Saved to slot @QUICK@ (the last save point)"; }
+			else if(id == "qload")
+			{
+				if(!Storages.isExistentStorage(kag.getBookMarkFileNameAtNum(@QUICK@))) status = "No quick save yet";
+				else { hide(); kag.loadBookMark(@QUICK@); return; }
+			}
+			else if(id == "flag") editFlag(tab == 1 ? kag.flags : kag.sflags, arg);
+			else if(id == "jump") { hide(); jump(arg); return; }
+		}
+		catch(e) { status = "Didn't work: " + e.message; }
+		draw();
+	}
+
+	function editFlag(dict, key)
+	{
+		var v = dict[key];
+		if(typeof v == "Object") { status = "Lists can't be changed here"; return; }
+		var s = System.inputString("GameTL Tools", key + " =", v === void ? "" : "" + v);
+		if(s === void) return;
+		dict[key] = parse(s);
+		if(tab == 2) kagCall("saveSystemVariables");
+		status = key + " is now " + show(dict[key]);
+	}
+
+	function jump(i)
+	{
+		var j = gtlJumps[i];
+		try
+		{
+			kag.cancelSkip();
+			kag.cancelAutoMode();
+			kagCall("stopAllTransitions");
+			kagCall("stopAllMoves");
+			kagCall("setConductorToMain");
+			kag.process(j[0], j[1]);
+		}
+		catch(e) { status = "Couldn't jump: " + e.message; open(); }
+	}
+}
+
+try
+{
+	if(typeof global.kag == "Object" && typeof kag.keyDownHook != "undefined")
+		global.gtlTools = new GameTLTools();
+}
+catch(e)
+{
+	Debug.message("GameTL tools not started: " + e.message);
+}
