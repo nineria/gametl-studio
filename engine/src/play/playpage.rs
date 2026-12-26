@@ -324,7 +324,11 @@ fn open_normally(exe: &Path) -> Result<()> {
 
 #[cfg(not(windows))]
 fn open_normally(exe: &Path) -> Result<()> {
-    Err(format!("{} can't be opened here", path_str(exe)))
+    Err(format!(
+        "Can’t Start {} Here — On a Mac only RPG Maker MV/MZ games play so far, and they need NW.js at ~/{}.",
+        path_str(exe),
+        crate::play::mac::PLAYER
+    ))
 }
 
 fn quiet(cmd: &mut Command) -> &mut Command {
@@ -376,6 +380,12 @@ fn start_game(pr: &Project, gt: &dyn GameType, det: &Value) -> Result<(Option<Ch
             Ok(()) => Ok(None),
         }
     })?;
+    if cfg!(target_os = "macos")
+        && pr.adapter == "rpgmaker-mvmz"
+        && let Some(native) = inplace::recording(pr, || crate::play::mac::nwjs_command(&copy))?
+    {
+        cmd = Some(native);
+    }
     if let Some(c) = cmd {
         let mut command = Command::new(&c[0]);
         if let Some(h) = &hooks {

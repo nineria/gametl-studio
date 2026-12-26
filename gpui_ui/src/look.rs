@@ -137,6 +137,14 @@ fn reduce_motion() -> bool {
     *STILL.get_or_init(system_reduce_motion)
 }
 
+#[cfg(not(windows))]
+fn system_reduce_motion() -> bool {
+    std::process::Command::new("defaults")
+        .args(["read", "com.apple.universalaccess", "reduceMotion"])
+        .output()
+        .is_ok_and(|o| o.stdout.starts_with(b"1"))
+}
+
 #[cfg(windows)]
 fn system_reduce_motion() -> bool {
     #[link(name = "user32")]

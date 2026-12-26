@@ -1,4 +1,6 @@
-use anyhow::{Context, Result, ensure};
+use anyhow::Result;
+#[cfg(windows)]
+use anyhow::{Context, ensure};
 use base64::Engine as _;
 use gpui::Window;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -10,6 +12,12 @@ pub fn snapshot(window: &Window) -> Result<String> {
         .as_raw();
     let bytes = capture(handle)?;
     Ok(base64::engine::general_purpose::STANDARD.encode(bytes))
+}
+
+// shortcut: no screenshot on a Mac (needs the Screen Recording permission); add it if F12 notes need pictures.
+#[cfg(not(windows))]
+fn capture(_: RawWindowHandle) -> Result<Vec<u8>> {
+    anyhow::bail!("not available on a Mac yet")
 }
 
 #[cfg(windows)]
@@ -91,6 +99,9 @@ pub fn ask_attention(window: &Window) {
     };
     flash(handle.as_raw());
 }
+
+#[cfg(not(windows))]
+fn flash(_: RawWindowHandle) {}
 
 #[cfg(windows)]
 fn flash(handle: RawWindowHandle) {

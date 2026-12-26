@@ -240,8 +240,12 @@ fn saved_home(file: PathBuf) -> Option<PathBuf> {
 }
 
 fn preference_file() -> Option<PathBuf> {
-    let preferences = env::var_os("APPDATA").map(PathBuf::from);
-    Some(preferences?.join("GameTL Studio/library_home"))
+    let preferences = if cfg!(windows) {
+        PathBuf::from(env::var_os("APPDATA")?)
+    } else {
+        PathBuf::from(env::var_os("HOME")?).join("Library/Application Support")
+    };
+    Some(preferences.join("GameTL Studio/library_home"))
 }
 
 pub fn choose_library(path: Option<&Path>) -> Result<()> {
@@ -284,8 +288,9 @@ fn launch_command(require_bundle: bool) -> Result<Command> {
     let home = env::var_os("GAMETL_HOME")
         .map(PathBuf::from)
         .or_else(|| saved_home(preference_file()?));
-    // the packaged app keeps its library (projects, game-libs, logs) in its own folder
-    let home = home.or_else(|| is_bundled.then(|| bin_dir.to_path_buf()));
+    // the packaged Windows app keeps its library (projects, game-libs, logs) in its own folder; a Mac app must not:
+    // updating it would delete the library
+    let home = home.or_else(|| (is_bundled && cfg!(windows)).then(|| bin_dir.to_path_buf()));
 
     let mut command = Command::new(engine);
     command

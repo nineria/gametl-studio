@@ -121,7 +121,11 @@ impl Studio {
 impl Studio {
     /// F1: every key GameTL knows, in one list.
     pub(super) fn shortcuts(&mut self, cx: &mut Context<Self>) {
-        let ctrl = "Ctrl+";
+        let ctrl = if cfg!(target_os = "macos") {
+            "⌘"
+        } else {
+            "Ctrl+"
+        };
         self.info_form(
             "Keyboard Shortcuts",
             format!(

@@ -857,6 +857,9 @@ impl Render for Studio {
 
 impl Studio {}
 
+#[cfg(target_os = "macos")]
+use gpui::{Menu, MenuItem};
+
 fn init(cx: &mut App) {
     gpui_component::init(cx);
     cx.bind_keys([
@@ -867,20 +870,29 @@ fn init(cx: &mut App) {
         KeyBinding::new("escape", Back, Some("Form")),
         KeyBinding::new("up", PreviousLine, Some("Studio")),
         KeyBinding::new("down", NextLine, Some("Studio")),
-        KeyBinding::new("ctrl-f", FocusSearch, Some("Studio")),
+        KeyBinding::new("secondary-f", FocusSearch, Some("Studio")),
         KeyBinding::new("delete", DeleteBox, Some("Studio")),
-        KeyBinding::new("ctrl-1", GoOverview, Some("Studio")),
-        KeyBinding::new("ctrl-2", GoText, Some("Studio")),
-        KeyBinding::new("ctrl-3", GoPictures, Some("Studio")),
-        KeyBinding::new("ctrl-,", OpenSettings, Some("Studio")),
-        KeyBinding::new("ctrl-alt-l", ToggleActivity, Some("Studio")),
+        KeyBinding::new("secondary-1", GoOverview, Some("Studio")),
+        KeyBinding::new("secondary-2", GoText, Some("Studio")),
+        KeyBinding::new("secondary-3", GoPictures, Some("Studio")),
+        KeyBinding::new("secondary-,", OpenSettings, Some("Studio")),
+        KeyBinding::new("secondary-alt-l", ToggleActivity, Some("Studio")),
         KeyBinding::new("backspace", DeleteBox, Some("Studio")),
-        KeyBinding::new("ctrl-s", Save, Some("Studio")),
-        KeyBinding::new("ctrl-o", AddGame, Some("Studio")),
+        KeyBinding::new("secondary-s", Save, Some("Studio")),
+        KeyBinding::new("secondary-o", AddGame, Some("Studio")),
         KeyBinding::new("alt-down", NextLine, Some("Studio")),
         KeyBinding::new("alt-up", PreviousLine, Some("Studio")),
-        KeyBinding::new("ctrl-enter", NextLine, Some("Studio")),
+        KeyBinding::new("secondary-enter", NextLine, Some("Studio")),
     ]);
+    // a Mac app is expected to have ⌘Q and Quit in its menu; Quit saves first, as closing the window does
+    #[cfg(target_os = "macos")]
+    {
+        cx.bind_keys([KeyBinding::new("cmd-q", Quit, Some("Studio"))]);
+        cx.set_menus(vec![Menu {
+            name: "GameTL Studio".into(),
+            items: vec![MenuItem::action("Quit GameTL Studio", Quit)],
+        }]);
+    }
 }
 
 fn main() {

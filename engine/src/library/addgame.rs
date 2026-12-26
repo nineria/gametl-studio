@@ -134,7 +134,8 @@ fn new_game_dir(engine: &str, title: &str) -> PathBuf {
 fn translation_dir(game: &Path) -> Option<PathBuf> {
     let libs = real_path(&app_home().join("game-libs"));
     let title = game.parent()?;
-    (game.file_name()? == GAME_DIR && title.parent()?.parent()? == libs).then(|| title.join(WORK_DIR))
+    // resolved too: on a Mac the library may be reached through a link (/var is one)
+    (game.file_name()? == GAME_DIR && real_path(title.parent()?.parent()?) == libs).then(|| title.join(WORK_DIR))
 }
 
 /// GameTL's own copy of every added game: `<library>/game-libs/<engine>/<title>/Game`, with

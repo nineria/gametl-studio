@@ -26,5 +26,9 @@ debug = 0
 png = "0.18"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_UI_WindowsAndMessaging"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+# compiles GPUI's shaders when the app starts, so building doesn't need Xcode's separate Metal Toolchain download
+gpui = { version = "=0.2.2", default-features = false, features = ["runtime_shaders"] }
+
 [build-dependencies]
 embed-resource = "3"

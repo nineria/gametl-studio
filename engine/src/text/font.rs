@@ -11,6 +11,8 @@ const FALLBACK_FONTS: &[&str] = &[
     r"C:\Windows\Fonts\arial.ttf",
     r"C:\Windows\Fonts\segoeui.ttf",
     r"C:\Windows\Fonts\msgothic.ttc",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 ];
 
@@ -320,7 +322,14 @@ pub fn find_system(name: &str) -> Option<PathBuf> {
     let base = Path::new(name).file_name()?.to_str()?.to_string();
     let any_ext = Path::new(&base).extension().is_none();
     let mut stack: Vec<PathBuf> = Vec::new();
-    stack.push(PathBuf::from(std::env::var_os("WINDIR").unwrap_or_else(|| "C:\\Windows".into())).join("Fonts"));
+    if cfg!(windows) {
+        stack.push(PathBuf::from(std::env::var_os("WINDIR").unwrap_or_else(|| "C:\\Windows".into())).join("Fonts"));
+    } else {
+        stack.extend(["/System/Library/Fonts", "/Library/Fonts"].map(PathBuf::from));
+        if let Some(home) = std::env::var_os("HOME") {
+            stack.push(PathBuf::from(home).join("Library/Fonts"));
+        }
+    }
     while let Some(dir) = stack.pop() {
         for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
             let path = entry.path();

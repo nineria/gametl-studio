@@ -66,6 +66,8 @@ fn engine_command(dir: &Path) -> Command {
         .join(format!("gametl-engine{}", std::env::consts::EXE_SUFFIX));
     let mut cmd = Command::new(exe);
     cmd.env("GAMETL_HOME", dir.join("library"));
+    // never the saved key: on a Mac each new build reading it asks for the Keychain password
+    cmd.env("GAMETL_KEY_SERVICE", "gametl-studio-gpui-test");
     cmd
 }
 
@@ -1244,7 +1246,7 @@ fn text_line_decisions_problem_card_menu_and_keys() {
         cx.update(|_, cx| studio.read(cx).editor.as_ref().unwrap().index),
         1
     );
-    cx.simulate_keystrokes("ctrl-f");
+    cx.simulate_keystrokes("secondary-f");
     assert!(cx.update(|w, cx| {
         let query = studio.read(cx).text_query.clone();
         gpui::Focusable::focus_handle(query.read(cx), cx).is_focused(w)
@@ -1558,9 +1560,9 @@ fn page_shortcuts_settings_and_activity_buttons() {
     let tab = |cx: &mut VisualTestContext| cx.update(|_, cx| studio.read(cx).tab);
 
     for (keys, expected) in [
-        ("ctrl-2", Tab::Text),
-        ("ctrl-3", Tab::Pictures),
-        ("ctrl-1", Tab::Overview),
+        ("secondary-2", Tab::Text),
+        ("secondary-3", Tab::Pictures),
+        ("secondary-1", Tab::Overview),
     ] {
         cx.update(|w, cx| studio.read(cx).focus.focus(w));
         cx.simulate_keystrokes(keys);
@@ -1568,7 +1570,7 @@ fn page_shortcuts_settings_and_activity_buttons() {
         assert!(tab(cx) == expected, "{keys}");
     }
 
-    cx.simulate_keystrokes("ctrl-,");
+    cx.simulate_keystrokes("secondary-,");
     settle(&jobs, &mut engine, cx);
     assert_eq!(
         cx.update(|_, cx| studio.read(cx).form.as_ref().map(|f| f.title.clone())),
@@ -1581,7 +1583,7 @@ fn page_shortcuts_settings_and_activity_buttons() {
         })
     });
     cx.update(|w, cx| studio.read(cx).focus.focus(w));
-    cx.simulate_keystrokes("ctrl-alt-l");
+    cx.simulate_keystrokes("secondary-alt-l");
     cx.update(|_, cx| {
         studio.update(cx, |s, cx| {
             assert!(s.show_log);

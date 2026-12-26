@@ -192,6 +192,11 @@ JavaScript syntax checks.
 
 To run the app while developing, open **GameTL Studio (live).cmd**.
 
+**Mac (Apple Silicon), in progress:** open **GameTL Studio (live).command** (needs Rust and Xcode). The window and
+engine run and the API key is kept in the Keychain. RPG Maker MV/MZ games play
+with [NW.js](https://nwjs.io) (the normal Mac build) copied to `~/Applications/RPG Maker Player/nwjs.app`. Not there
+yet: playing other games, F12 screenshots and a packaged app.
+
 To package the app, run `pwsh packaging/build_windows.ps1`. It writes `GameTL Studio (GPUI)/GameTL Studio.exe` and
 `GameTL Studio (GPUI Windows).zip` into `dist/`.
 

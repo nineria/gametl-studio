@@ -21,6 +21,11 @@ pub fn move_to_trash(path: &Path) -> bool {
     !path.exists()
 }
 
+#[cfg(not(windows))]
+fn to_bin(path: &Path) {
+    let _ = trash::delete(path);
+}
+
 #[cfg(windows)]
 fn to_bin(path: &Path) {
     use std::os::windows::ffi::OsStrExt;

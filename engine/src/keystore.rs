@@ -4,7 +4,7 @@
 //! never written anywhere else. GAMETL_KEY_SERVICE replaces the service name (tests use their own entry).
 
 pub const ACCOUNT: &str = "openrouter";
-pub const KEY_STORE: &str = "Windows Credential Manager";
+pub const KEY_STORE: &str = if cfg!(target_os = "macos") { "macOS Keychain" } else { "Windows Credential Manager" };
 
 pub fn service() -> String {
     std::env::var("GAMETL_KEY_SERVICE").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "gametl-studio".into())
@@ -134,6 +134,24 @@ mod store {
                 unsafe { CredDeleteW(t.as_ptr(), CRED_TYPE_GENERIC, 0) };
             }
         }
+    }
+}
+
+#[cfg(target_os = "macos")]
+mod store {
+    use security_framework::passwords::{delete_generic_password, get_generic_password, set_generic_password};
+
+    pub fn get(service: &str, user: &str) -> Option<String> {
+        get_generic_password(service, user).ok().map(|b| String::from_utf8_lossy(&b).into_owned())
+    }
+
+    pub fn set(service: &str, user: &str, password: &str) -> Result<(), String> {
+        set_generic_password(service, user, password.as_bytes())
+            .map_err(|e| format!("the Keychain refused the key ({e})"))
+    }
+
+    pub fn delete(service: &str, user: &str) {
+        let _ = delete_generic_password(service, user);
     }
 }
 

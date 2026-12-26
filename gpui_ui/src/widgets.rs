@@ -236,7 +236,11 @@ pub(super) fn show_in_files(
     })
 }
 
-pub(super) const SHOW_IN_FILES: &str = "Show in Explorer";
+pub(super) const SHOW_IN_FILES: &str = if cfg!(target_os = "macos") {
+    "Show in Finder"
+} else {
+    "Show in Explorer"
+};
 
 /// A square of cover art. The picture is laid over its box (gpui otherwise sizes it by its own shape) and the box
 /// trims it: `Cover` paints a wide picture past the sides.
