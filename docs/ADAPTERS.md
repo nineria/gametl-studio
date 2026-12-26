@@ -41,6 +41,8 @@ widths via the adapter's measurer.
 * Apply writes JSON compactly, keeps `plugins.js` shape, re-escapes JS literals for their quote type.
 * Validation: see ARCHITECTURE.md. Unreferenced data files (editor backups such as `CommonEvents - コピー.json`)
   and disabled plugins are reported as unsupported, not translated.
+* Locked pictures of games with a `js/LQ_Assets.js` loader (`LQA1`, AES-256-GCM, the key read from that script) are
+  opened for the Pictures page and locked again when edited (`adapters/lqassets.rs`).
 * Images: `.rpgmvp`/`.png_` decrypt/encrypt (key from System.json or recovered from a PNG header), text-region edits
   or same-size replacement; dimensions, alpha, untouched pixels and header are verified.
 

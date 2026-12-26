@@ -25,6 +25,7 @@ png = "0.18.1"
 oozextract = "0.5.7"
 ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "tls-rustls"] }
 regex = "1.13.1"
+ring = "0.17.14"
 rpassword = "7.5.4"
 roxmltree = "0.21.2"
 same-file = "1.0.6"

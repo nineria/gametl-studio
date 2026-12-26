@@ -606,6 +606,7 @@ dependencies = [
  "ort",
  "png",
  "regex",
+ "ring",
  "roxmltree",
  "rpassword",
  "rusqlite",

@@ -14,6 +14,7 @@ pub mod jsscan;
 pub mod kirikiri;
 pub mod ks;
 pub mod lcscript;
+pub mod lqassets;
 pub mod marshal;
 pub mod rgss;
 pub mod rgssad;

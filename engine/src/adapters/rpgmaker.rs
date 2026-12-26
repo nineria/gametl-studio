@@ -137,7 +137,7 @@ pub fn make_cover(p: &crate::project::Project) -> Result<(), String> {
         return Ok(());
     };
     let raw = std::fs::read(source.join(&rel)).map_err(|_| py())?;
-    let (plain, _, _) = plain_picture(&rel, raw, system_key(&baseline, &source, &pre))?;
+    let (plain, _, _) = plain_picture(&rel, raw, keys_of(&baseline, &source, &pre))?;
     let im = crate::pictures::picture::convert(
         &crate::pictures::picture::decode(&plain)?,
         crate::pictures::picture::Mode::Rgb,
@@ -334,6 +334,22 @@ impl RpgMaker {
     }
 }
 
+/// What opens this game's pictures: RPG Maker's own encryption, or an LQ_Assets loader's.
+#[derive(Clone, Copy)]
+struct Keys {
+    system: Option<[u8; 16]>,
+    lqa: Option<super::lqassets::Key>,
+}
+
+fn keys_of(baseline: &Path, source: &Path, prefix: &str) -> Keys {
+    Keys { system: system_key(baseline, source, prefix), lqa: super::lqassets::key_of(&source.join(prefix)) }
+}
+
+/// The name an LQ_Assets loader locks a file under: its path from the content folder.
+fn lqa_name(rel: &str) -> &str {
+    rel.strip_prefix("www/").unwrap_or(rel)
+}
+
 /// images.load_system_key: System.json's key, else one derived from an encrypted picture of the game.
 fn system_key(baseline: &Path, source: &Path, prefix: &str) -> Option<[u8; 16]> {
     let parse = |p: &Path| rmgame::read_json(p).ok().and_then(|s| key_of_system(&s));
@@ -393,7 +409,12 @@ fn is_encrypted(path: &str) -> bool {
 type Plain = (Vec<u8>, Option<[u8; 16]>, Vec<u8>);
 
 /// images.read_image's bytes: the picture's plain file, and the header an encrypted one keeps.
-fn plain_picture(rel: &str, raw: Vec<u8>, key: Option<[u8; 16]>) -> Result<Plain, String> {
+fn plain_picture(rel: &str, raw: Vec<u8>, keys: Keys) -> Result<Plain, String> {
+    if super::lqassets::is_locked(&raw) {
+        let plain = keys.lqa.and_then(|k| super::lqassets::open(&k, lqa_name(rel), &raw)).ok_or_else(py)?;
+        return Ok((plain, None, Vec::new()));
+    }
+    let key = keys.system;
     if !is_encrypted(rel) {
         return Ok((raw, None, Vec::new()));
     }
@@ -410,15 +431,16 @@ fn plain_picture(rel: &str, raw: Vec<u8>, key: Option<[u8; 16]>) -> Result<Plain
 }
 
 /// The written picture or the problems of one edit.
-fn edited_picture(source: &Path, rel: &str, spec: &Value, key: Option<[u8; 16]>) -> Result<EditedPicture, String> {
+fn edited_picture(source: &Path, rel: &str, spec: &Value, keys: Keys) -> Result<EditedPicture, String> {
     let src = source.join(rel);
     if !src.is_file() {
         return Ok(EditedPicture::Missing);
     }
     let raw = std::fs::read(&src).map_err(|_| py())?;
-    let (plain, k, header) = plain_picture(rel, raw, key)?;
+    let lqa = keys.lqa.filter(|_| super::lqassets::is_locked(&raw));
+    let (plain, k, header) = plain_picture(rel, raw, keys)?;
     let (data, problems) = crate::pictures::picture::apply_spec(&plain, spec)?;
-    let data = data.map(|mut d| {
+    let mut data = data.map(|mut d| {
         if let Some(k) = k {
             for (b, x) in d.iter_mut().zip(k) {
                 *b ^= x;
@@ -430,6 +452,9 @@ fn edited_picture(source: &Path, rel: &str, spec: &Value, key: Option<[u8; 16]>)
             d
         }
     });
+    if let (Some(k), Some(plain)) = (lqa, &data) {
+        data = Some(super::lqassets::lock(&k, lqa_name(rel), plain).ok_or_else(py)?);
+    }
     Ok(EditedPicture::Done(data, problems))
 }
 
@@ -444,7 +469,7 @@ impl GameType for RpgMaker {
     }
 
     fn picture_reader(&self, baseline: &Path, source: &Path, det: &Value) -> Option<super::PictureReader> {
-        let key = system_key(baseline, source, &prefix_of(det));
+        let key = keys_of(baseline, source, &prefix_of(det));
         let source = source.to_path_buf();
         Some(Box::new(move |rel| {
             let raw = std::fs::read(source.join(rel)).ok()?;
@@ -673,7 +698,7 @@ impl GameType for RpgMaker {
         if opts.image_specs.is_empty() {
             return Ok(res);
         }
-        let key = system_key(baseline, source, &info.prefix);
+        let key = keys_of(baseline, source, &info.prefix);
         let done = super::side_by_side(&opts.image_specs, super::cores(), |(rel, spec)| {
             let out = edited_picture(source, rel, spec, key)?;
             if let EditedPicture::Done(Some(data), _) = &out {
@@ -731,7 +756,7 @@ impl GameType for RpgMaker {
         let Validator { mut issues, audit_counts, audit_rows, .. } = v;
         issues.extend(Self::layout_issues(&info, &source, units, tr, opts)?);
         let pictures: Vec<&str> = applied.iter().filter(|(_, role)| role == "image").map(|(r, _)| r.as_str()).collect();
-        let key = system_key(baseline, &source, &info.prefix);
+        let key = keys_of(baseline, &source, &info.prefix);
         let read = |tree: &Path, rel: &str| -> Result<crate::pictures::picture::Image, String> {
             let raw = std::fs::read(tree.join(rel)).map_err(|_| py())?;
             crate::pictures::picture::decode(&plain_picture(rel, raw, key)?.0)
